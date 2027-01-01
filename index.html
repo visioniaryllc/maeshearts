@@ -247,6 +247,8 @@ textarea:focus,select:focus{box-shadow:0 0 0 1px var(--rose)}
 .done{display:grid;gap:16px;text-align:center}
 .done h3{font:italic 500 1.9rem/1.2 var(--head);color:var(--parchment)}
 .done pre{margin:0;text-align:left;white-space:pre-wrap;font:400 .98rem/1.6 var(--book);background:rgba(7,4,5,.6);border:1px solid var(--hair);padding:18px;max-height:340px;overflow:auto;color:var(--text)}
+.done .backup{margin:0 auto;max-width:560px;padding:12px 16px;border:1px solid var(--hair);color:var(--parchment);font-size:1rem;line-height:1.55}
+.done .backup strong{color:var(--gold-hi);font-weight:500;overflow-wrap:anywhere}
 .done .actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 
 /* EPILOGUE / contact */
@@ -266,6 +268,7 @@ a.card:hover{border-color:var(--gold);background:rgba(43,7,14,.6)}
 .ad .v{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--gold);font:500 1.7rem/1 var(--head);color:var(--gold-hi)}
 .ad .k{font:500 .7rem/1 var(--book);letter-spacing:.3em;text-transform:uppercase;color:var(--dim)}
 .ad .n{font:500 1.25rem/1.2 var(--head);letter-spacing:.22em;color:var(--parchment);margin:6px 0 4px}
+.ad .n .niar{color:var(--gold-hi);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 .ad .n small{font-size:.6em;letter-spacing:.12em;vertical-align:.5em;margin-left:2px}
 .ad p{color:var(--dim);font-size:1rem;font-style:italic}
 .ad .btn{padding:13px 20px;font-size:.72rem;letter-spacing:.2em;white-space:nowrap}
@@ -277,6 +280,8 @@ footer .motto{font:italic 500 1.1rem/1.4 var(--head);color:var(--gold-hi)}
 footer small{font:500 .7rem/1 var(--book);letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--parchment);color:var(--ink);padding:10px 18px;border-radius:2px;font-size:.95rem;z-index:50}
 </style>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 
@@ -463,9 +468,11 @@ footer small{font:500 .7rem/1 var(--book);letter-spacing:.24em;text-transform:up
           <span class="sc" id="done-label">Your letter is ready</span>
           <h3>Thank you. Your story is in good hands.</h3>
           <p class="intro" id="done-msg" style="margin:0"></p>
+          <p class="backup" id="backup" hidden>Inquiries are occasionally caught by a spam filter. To make sure yours reaches me, please also email a copy to <strong class="mail-to"></strong>. The button below opens it ready to send.</p>
           <pre id="sum"></pre>
           <div class="actions">
-            <button class="btn btn-blood" type="button" id="copy-sum">Copy letter</button>
+            <a class="btn btn-blood" id="mail-sum" href="#">Email a copy</a>
+            <button class="btn btn-gilt" type="button" id="copy-sum">Copy letter</button>
             <button class="btn btn-gilt" type="button" id="edit">Edit</button>
           </div>
         </div>
@@ -495,8 +502,8 @@ footer small{font:500 .7rem/1 var(--book);letter-spacing:.24em;text-transform:up
         <span class="v" aria-hidden="true">V</span>
         <div>
           <div class="k">Website &amp; branding by</div>
-          <div class="n">VISIONIARY<small>LLC</small></div>
-          <p>Websites, branding, book covers and book editing for narrators and authors. Making your dreams a reality. Black woman-owned.</p>
+          <div class="n">VISIO<span class="niar">NIAR</span>Y<small>LLC</small></div>
+          <p>Websites, brand consultations, book covers, formatting and book editing for narrators and authors, from premise to publishing. Your Vision, Written &amp; Designed with Purpose. Black woman-owned.</p>
         </div>
         <a class="btn btn-gilt visioniary-link" href="#" target="_blank" rel="noopener">Visit Visioniary ↗</a>
       </div>
@@ -548,7 +555,7 @@ const CATALOG = [
 
 const INQUIRY_EMAIL = "Maeshearts@yahoo.com";
 /* Visioniary LLC website (design credit + ad). */
-const VISIONIARY_URL = "https://visioniary.vercel.app/";
+const VISIONIARY_URL = "https://visioniaryllc.com/";
 /* Paste Maes's Formspree form URL here so inquiries go to her inbox. */
 const FORM_ENDPOINT = "https://formspree.io/f/moeepyyd";
 
@@ -707,9 +714,16 @@ ${f.get("notes").trim() || "(not provided)"}`;
   $("done-msg").textContent = sent
     ? "I'll be in touch soon. Here's a copy for your records."
     : "Copy your letter below and email it to " + INQUIRY_EMAIL + ". I'll be in touch soon.";
+  $("backup").hidden = !sent;
+  document.querySelectorAll(".mail-to").forEach(n => n.textContent = INQUIRY_EMAIL);
+  $("mail-sum").href = mailHref("Narration inquiry: " + title, text);
   $("sum").textContent = text; $("write").hidden = true; $("done").hidden = false;
   $("letter").scrollIntoView({ behavior: "smooth", block: "start" });
 });
+/* Backup: spam filters sometimes catch real inquiries, so offer a ready-to-send email copy. */
+function mailHref(subject, body){
+  return "mailto:" + INQUIRY_EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+}
 $("copy-sum").addEventListener("click", () => copyNode($("sum")));
 $("edit").addEventListener("click", () => { $("done").hidden = true; $("write").hidden = false; });
 </script>
